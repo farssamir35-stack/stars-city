@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STARS CITY — ZERO OUTBREAK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@400;600;700&family=Raleway:wght@300;400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#FF2D2D;
+  --red-dark:#8B0000;
+  --silver:#D9D9D9;
+  --dark:#0D0D0D;
+  --dark2:#1A1A1A;
+  --dark3:#111;
+  --border:rgba(255,45,45,0.25);
+  --glow:0 0 20px rgba(255,45,45,0.4);
+}
+html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--silver);font-family:'Raleway',sans-serif;overflow-x:hidden;cursor:crosshair}
+
+/* CUSTOM CURSOR */
+.cursor{position:fixed;width:16px;height:16px;border:1px solid var(--red);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s;mix-blend-mode:difference}
+.cursor-dot{position:fixed;width:4px;height:4px;background:var(--red);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+
+/* NOISE OVERLAY */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");opacity:0.4;pointer-events:none;z-index:1000}
+
+/* SCANLINES */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.03) 0px,transparent 1px,transparent 2px);pointer-events:none;z-index:999}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(13,13,13,0.92);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-mark{width:42px;height:42px;position:relative}
+.logo-mark svg{width:100%;height:100%}
+.nav-brand{display:flex;flex-direction:column}
+.nav-brand-main{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;color:#fff;letter-spacing:4px;line-height:1}
+.nav-brand-sub{font-family:'Exo 2',sans-serif;font-size:9px;font-weight:600;color:var(--red);letter-spacing:6px;margin-top:2px}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-links a{font-family:'Exo 2',sans-serif;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#666;text-decoration:none;padding:8px 14px;border:1px solid transparent;transition:all 0.2s;position:relative}
+.nav-links a:hover,.nav-links a.active{color:var(--red);border-color:var(--border)}
+.nav-links a.active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--red)}
+.nav-discord{font-family:'Exo 2',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--dark);background:var(--red);padding:9px 20px;text-decoration:none;transition:background 0.2s}
+.nav-discord:hover{background:var(--red-dark)}
+
+/* PAGES */
+.page{display:none;min-height:100vh;padding-top:64px}
+.page.active{display:block}
+
+/* ===== HOME ===== */
+#page-home{padding-top:0}
+.hero{position:relative;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+
+/* ANIMATED GRID BG */
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,45,45,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,45,0.05) 1px,transparent 1px);background-size:60px 60px;animation:grid-drift 20s linear infinite;mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black 0%,transparent 100%)}
+@keyframes grid-drift{0%{background-position:0 0}100%{background-position:60px 60px}}
+
+.hero-radial{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 60%,rgba(139,0,0,0.15) 0%,transparent 70%)}
+
+/* PARTICLES */
+.particles{position:absolute;inset:0;overflow:hidden}
+.p{position:absolute;width:2px;height:2px;background:var(--red);border-radius:50%;animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{opacity:0;transform:translateY(0) scale(1)}20%{opacity:0.8}80%{opacity:0.3}100%{opacity:0;transform:translateY(-500px) scale(0.5)}}
+
+/* BIOHAZARD BG SYMBOL */
+.hero-bio{position:absolute;width:500px;height:500px;opacity:0.03;animation:slow-spin 60s linear infinite}
+@keyframes slow-spin{to{transform:rotate(360deg)}}
+
+.hero-content{position:relative;z-index:2;text-align:center}
+.hero-eyebrow{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:6px;color:var(--red);margin-bottom:20px;animation:fadeup 1s both}
+.hero-st{font-family:'Orbitron',sans-serif;font-size:140px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,0.15);position:relative;animation:fadeup 1s 0.1s both}
+.hero-st::after{content:'ST';position:absolute;inset:0;-webkit-text-stroke:0;background:linear-gradient(180deg,#fff 0%,var(--silver) 40%,rgba(217,217,217,0.4) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 40px rgba(255,45,45,0.3))}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:52px;font-weight:900;letter-spacing:14px;color:#fff;margin-top:-10px;animation:fadeup 1s 0.2s both}
+.hero-subtitle{font-family:'Exo 2',sans-serif;font-size:18px;font-weight:700;letter-spacing:12px;color:var(--red);margin-top:6px;animation:fadeup 1s 0.3s both;text-transform:uppercase}
+.hero-divider{width:200px;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent);margin:24px auto;animation:fadeup 1s 0.4s both}
+.hero-tagline{font-family:'Raleway',sans-serif;font-size:14px;letter-spacing:8px;color:#555;animation:fadeup 1s 0.5s both}
+.hero-tagline span{color:var(--red);margin:0 8px}
+@keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.hero-btns{display:flex;gap:12px;justify-content:center;margin-top:32px;animation:fadeup 1s 0.6s both;flex-wrap:wrap}
+.btn-red{font-family:'Exo 2',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;background:var(--red);color:#0D0D0D;padding:14px 32px;border:none;cursor:pointer;transition:all 0.2s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-red:hover{background:var(--red-dark);color:#fff;box-shadow:var(--glow)}
+.btn-outline-red{font-family:'Exo 2',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;background:transparent;color:var(--red);padding:13px 32px;border:1px solid var(--red);cursor:pointer;transition:all 0.2s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-outline-red:hover{background:rgba(255,45,45,0.1)}
+.btn-ghost{font-family:'Exo 2',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;background:transparent;color:#555;padding:13px 32px;border:1px solid #333;cursor:pointer;transition:all 0.2s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-ghost:hover{border-color:#555;color:#888}
+
+/* STATUS BAR */
+.status-bar{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:stretch;border-top:1px solid var(--border);background:rgba(13,13,13,0.9)}
+.stat{flex:1;padding:16px 24px;border-right:1px solid var(--border);text-align:center}
+.stat:last-child{border-right:none}
+.stat-val{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:700;color:var(--red);line-height:1}
+.stat-val.green{color:#2ecc71}
+.stat-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:#444;margin-top:4px}
+
+/* ALERT TICKER */
+.ticker-wrap{background:rgba(255,45,45,0.08);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px 0;overflow:hidden;position:relative}
+.ticker-inner{display:flex;align-items:center;gap:0;white-space:nowrap;animation:ticker-scroll 25s linear infinite}
+@keyframes ticker-scroll{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+.ticker-label{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:900;color:var(--dark);background:var(--red);padding:3px 16px;margin-right:24px;letter-spacing:3px;animation:none;flex-shrink:0}
+.ticker-text{font-family:'Share Tech Mono',monospace;font-size:12px;color:#888;letter-spacing:2px}
+.ticker-sep{color:var(--red);margin:0 20px}
+
+/* SECTION COMMON */
+.section{padding:80px 60px}
+.section-tag{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--red);margin-bottom:8px}
+.section-title{font-family:'Orbitron',sans-serif;font-size:42px;font-weight:900;color:#fff;letter-spacing:4px;line-height:1.1}
+.section-subtitle{font-size:14px;color:#555;margin-top:8px;letter-spacing:1px}
+.section-divider{width:80px;height:2px;background:var(--red);margin:20px 0}
+
+/* ===== LORE ===== */
+.page-hero{padding:80px 60px 40px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.page-hero::before{content:'';position:absolute;right:-100px;top:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(139,0,0,0.1) 0%,transparent 70%);pointer-events:none}
+
+.timeline{padding:40px 60px 80px;position:relative}
+.timeline::before{content:'';position:absolute;left:calc(60px + 7px);top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--red),rgba(255,45,45,0.1))}
+.tl-item{display:flex;gap:32px;margin-bottom:48px;position:relative;animation:fadeup 0.6s both}
+.tl-node{flex-shrink:0;width:16px;height:16px;border:2px solid var(--red);background:var(--dark);margin-top:4px;position:relative;transform:rotate(45deg)}
+.tl-node.active{background:var(--red);box-shadow:var(--glow)}
+.tl-node::before{content:'';position:absolute;inset:-5px;border:1px solid rgba(255,45,45,0.2)}
+.tl-body{}
+.tl-date{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--red);margin-bottom:6px}
+.tl-title{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;color:#fff;letter-spacing:2px;margin-bottom:8px}
+.tl-text{font-size:14px;color:#666;line-height:1.7;max-width:600px}
+.tl-badge{display:inline-flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;padding:4px 12px;border:1px solid;margin-top:10px}
+.badge-safe{color:#2ecc71;border-color:rgba(46,204,113,0.3);background:rgba(46,204,113,0.05)}
+.badge-warn{color:#f39c12;border-color:rgba(243,156,18,0.3);background:rgba(243,156,18,0.05)}
+.badge-danger{color:var(--red);border-color:var(--border);background:rgba(255,45,45,0.05)}
+.badge-unknown{color:#666;border-color:#333;background:rgba(255,255,255,0.02)}
+
+/* ===== RULES ===== */
+.rules-container{padding:32px 60px 80px}
+.search-wrap{position:relative;margin-bottom:24px}
+.search-wrap input{width:100%;background:#111;border:1px solid var(--border);color:var(--silver);padding:14px 20px 14px 48px;font-family:'Raleway',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;letter-spacing:1px}
+.search-wrap input:focus{border-color:var(--red)}
+.search-wrap input::placeholder{color:#333}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--red);font-size:18px}
+
+.rule-card{border:1px solid rgba(255,45,45,0.12);margin-bottom:6px;overflow:hidden;background:#111;transition:border-color 0.2s}
+.rule-card:hover{border-color:rgba(255,45,45,0.3)}
+.rule-head{display:flex;align-items:center;padding:16px 20px;cursor:pointer;gap:16px;user-select:none}
+.rule-num{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:var(--red);min-width:28px}
+.rule-icon{font-size:18px;min-width:24px;text-align:center}
+.rule-name{font-family:'Exo 2',sans-serif;font-size:16px;font-weight:700;color:#ccc;letter-spacing:2px;flex:1;text-transform:uppercase}
+.rule-toggle{color:#444;font-size:20px;transition:transform 0.3s,color 0.2s;margin-right:auto;margin-left:0}
+.rule-card.open .rule-toggle{transform:rotate(180deg);color:var(--red)}
+.rule-body{display:none;padding:0 20px 16px 68px;border-top:1px solid rgba(255,45,45,0.08)}
+.rule-card.open .rule-body{display:block}
+.rule-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:14px;color:#777;line-height:1.6}
+.rule-item:last-child{border-bottom:none}
+.rule-bullet{color:var(--red);flex-shrink:0;font-size:10px;margin-top:5px}
+.rule-item strong{color:#aaa;font-weight:600}
+
+/* ===== FACTIONS ===== */
+.factions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:32px 60px 80px}
+.faction-card{border:1px solid rgba(255,45,45,0.15);background:linear-gradient(180deg,#1a1a1a 0%,#111 100%);overflow:hidden;cursor:pointer;transition:all 0.3s;position:relative}
+.faction-card:hover{border-color:rgba(255,45,45,0.5);transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+.faction-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,45,45,0.05) 0%,transparent 50%);opacity:0;transition:opacity 0.3s}
+.faction-card:hover::before{opacity:1}
+.faction-banner{height:100px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.faction-sigil{font-family:'Orbitron',sans-serif;font-size:48px;font-weight:900;position:relative;z-index:1}
+.faction-body{padding:16px}
+.faction-name{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:2px;margin-bottom:3px}
+.faction-role{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:#444;margin-bottom:12px;text-transform:uppercase}
+.faction-row{display:flex;align-items:center;gap:8px;font-size:12px;color:#555;margin-bottom:6px}
+.faction-row span{color:#888}
+.faction-status{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;padding:4px 10px;border:1px solid;margin-top:8px;text-transform:uppercase}
+.s-active{color:#2ecc71;border-color:rgba(46,204,113,0.3);background:rgba(46,204,113,0.05)}
+.s-hostile{color:var(--red);border-color:var(--border);background:rgba(255,45,45,0.05)}
+.s-neutral{color:#f39c12;border-color:rgba(243,156,18,0.3);background:rgba(243,156,18,0.05)}
+.s-unknown{color:#9b59b6;border-color:rgba(155,89,182,0.3);background:rgba(155,89,182,0.05)}
+.s-whitelist{color:#3498db;border-color:rgba(52,152,219,0.3);background:rgba(52,152,219,0.05)}
+
+/* ===== NEWS ===== */
+.news-grid{padding:32px 60px 80px;display:grid;grid-template-columns:1fr 320px;gap:24px}
+.news-main{}
+.news-card{border:1px solid rgba(255,45,45,0.12);background:#111;margin-bottom:12px;display:flex;gap:0;overflow:hidden;transition:border-color 0.2s}
+.news-card:hover{border-color:rgba(255,45,45,0.3)}
+.news-accent{width:4px;flex-shrink:0}
+.accent-red{background:var(--red)}
+.accent-green{background:#2ecc71}
+.accent-amber{background:#f39c12}
+.news-content{padding:18px 20px;flex:1}
+.news-meta{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.news-type-badge{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;padding:2px 8px;border:1px solid;text-transform:uppercase}
+.news-date{font-family:'Share Tech Mono',monospace;font-size:10px;color:#444;letter-spacing:1px}
+.news-title{font-family:'Exo 2',sans-serif;font-size:18px;font-weight:700;color:#ddd;letter-spacing:1px;margin-bottom:6px;line-height:1.3}
+.news-body{font-size:13px;color:#666;line-height:1.6}
+
+.news-sidebar{}
+.sidebar-block{border:1px solid rgba(255,45,45,0.12);background:#111;padding:20px;margin-bottom:12px}
+.sidebar-title{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--red);letter-spacing:3px;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.alert-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px;color:#666;line-height:1.5}
+.alert-item:last-child{border-bottom:none}
+.alert-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.dot-red{background:var(--red);box-shadow:0 0 6px var(--red);animation:pulse 1.5s infinite}
+.dot-amber{background:#f39c12}
+.dot-green{background:#2ecc71}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ===== WHITELIST ===== */
+.wl-container{padding:32px 60px 80px;display:grid;grid-template-columns:1fr 340px;gap:40px}
+.wl-form-wrap{border:1px solid var(--border);background:#111;padding:32px}
+.wl-title{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--red);letter-spacing:4px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.form-row{margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--red);display:block;margin-bottom:6px}
+.form-input{width:100%;background:#0D0D0D;border:1px solid rgba(255,45,45,0.2);color:var(--silver);padding:11px 14px;font-family:'Raleway',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;letter-spacing:0.5px}
+.form-input:focus{border-color:var(--red);background:#111}
+.form-input::placeholder{color:#333}
+textarea.form-input{min-height:90px;resize:vertical}
+.form-submit{width:100%;background:var(--red);border:none;color:#0D0D0D;padding:16px;font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;letter-spacing:5px;cursor:pointer;margin-top:8px;transition:all 0.2s;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%)}
+.form-submit:hover{background:var(--red-dark);color:#fff;box-shadow:var(--glow)}
+.form-note{font-family:'Share Tech Mono',monospace;font-size:10px;color:#333;text-align:center;margin-top:12px;letter-spacing:2px}
+
+.wl-sidebar{}
+.req-block{border:1px solid rgba(255,45,45,0.12);background:#111;padding:24px;margin-bottom:16px}
+.req-title{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;color:var(--red);letter-spacing:3px;margin-bottom:16px}
+.req-item{display:flex;gap:10px;font-size:13px;color:#666;margin-bottom:10px;line-height:1.5}
+.req-check{color:var(--red);flex-shrink:0}
+
+/* LOADING SCREEN */
+#loader{position:fixed;inset:0;background:var(--dark);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.loader-logo{font-family:'Orbitron',sans-serif;font-size:80px;font-weight:900;color:#fff;letter-spacing:8px;opacity:0;animation:loader-fade 0.5s 0.3s forwards}
+.loader-sub{font-family:'Exo 2',sans-serif;font-size:14px;color:var(--red);letter-spacing:10px;margin-top:8px;opacity:0;animation:loader-fade 0.5s 0.5s forwards}
+.loader-bar-wrap{width:300px;height:2px;background:#1a1a1a;margin-top:40px;opacity:0;animation:loader-fade 0.5s 0.7s forwards}
+.loader-bar{height:100%;width:0;background:var(--red);animation:loader-fill 1.5s 0.8s forwards}
+.loader-pct{font-family:'Share Tech Mono',monospace;font-size:12px;color:#444;margin-top:10px;letter-spacing:3px;opacity:0;animation:loader-fade 0.5s 0.7s forwards}
+@keyframes loader-fade{to{opacity:1}}
+@keyframes loader-fill{to{width:100%}}
+
+/* BIOHAZARD SVG */
+.bio-svg{opacity:0.06;animation:slow-spin 60s linear infinite}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:40px 60px;display:flex;align-items:center;justify-content:space-between;background:rgba(13,13,13,0.8)}
+.footer-logo{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;color:var(--red);letter-spacing:6px}
+.footer-logo span{display:block;font-size:9px;letter-spacing:8px;color:#333;font-family:'Share Tech Mono',monospace;margin-top:2px}
+.footer-links{display:flex;gap:20px}
+.footer-links a{font-family:'Exo 2',sans-serif;font-size:11px;color:#444;text-decoration:none;letter-spacing:2px;transition:color 0.2s}
+.footer-links a:hover{color:var(--red)}
+.footer-copy{font-family:'Share Tech Mono',monospace;font-size:10px;color:#333;letter-spacing:2px}
+
+/* MOBILE */
+@media(max-width:768px){
+  nav{padding:0 16px}
+  .nav-links{display:none}
+  .hero-st{font-size:80px}
+  .hero-title{font-size:28px;letter-spacing:6px}
+  .hero-subtitle{font-size:13px;letter-spacing:6px}
+  .section{padding:40px 20px}
+  .page-hero{padding:40px 20px 20px}
+  .timeline{padding:24px 20px 40px}
+  .timeline::before{left:calc(20px + 7px)}
+  .rules-container{padding:20px 20px 40px}
+  .factions-grid{padding:20px 20px 40px;grid-template-columns:1fr 1fr}
+  .news-grid{padding:20px 20px 40px;grid-template-columns:1fr}
+  .wl-container{padding:20px 20px 40px;grid-template-columns:1fr}
+  footer{padding:24px 20px;flex-direction:column;gap:16px;text-align:center}
+  .stat-val{font-size:20px}
+  .status-bar{flex-wrap:wrap}
+  .stat{flex:1 1 40%}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <svg class="bio-svg" width="200" height="200" viewBox="0 0 200 200">
+    <path fill="#FF2D2D" d="M100 10 C55 10 20 45 20 90 C20 115 32 137 50 152 L60 140 C46 128 38 110 38 90 C38 55 66 28 100 28 C134 28 162 55 162 90 C162 110 154 128 140 140 L150 152 C168 137 180 115 180 90 C180 45 145 10 100 10Z"/>
+    <circle fill="#FF2D2D" cx="100" cy="90" r="18"/>
+    <path fill="#FF2D2D" d="M100 108 L80 145 L90 145 L100 126 L110 145 L120 145Z"/>
+    <path fill="#FF2D2D" d="M62 75 L20 60 L20 72 L55 85Z"/>
+    <path fill="#FF2D2D" d="M138 75 L180 60 L180 72 L145 85Z"/>
+  </svg>
+  <div class="loader-logo">ST</div>
+  <div class="loader-sub">STARS CITY · ZERO OUTBREAK</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-pct" id="loader-pct">INITIALIZING...</div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursor-dot"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo" onclick="showPage('home');return false">
+    <div class="nav-brand">
+      <div class="nav-brand-main">STARS CITY</div>
+      <div class="nav-brand-sub">ZERO OUTBREAK</div>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home');return false" id="nav-home" class="active">Home</a>
+    <a href="#" onclick="showPage('lore');return false" id="nav-lore">Lore</a>
+    <a href="#" onclick="showPage('rules');return false" id="nav-rules">Rules</a>
+    <a href="#" onclick="showPage('factions');return false" id="nav-factions">Factions</a>
+    <a href="#" onclick="showPage('news');return false" id="nav-news">News</a>
+    <a href="#" onclick="showPage('whitelist');return false" id="nav-whitelist">Whitelist</a>
+  </div>
+  <a href="https://discord.gg/ssy" target="_blank" class="nav-discord">⚡ DISCORD</a>
+</nav>
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-radial"></div>
+    <div class="particles" id="particles"></div>
+    <svg class="hero-bio" viewBox="0 0 300 300" width="500" height="500" style="position:absolute">
+      <path fill="#FF2D2D" d="M150 15 C82 15 30 67 30 135 C30 172 47 205 74 228 L90 210 C68 192 56 165 56 135 C56 81 98 39 150 39 C202 39 244 81 244 135 C244 165 232 192 210 210 L226 228 C253 205 270 172 270 135 C270 67 218 15 150 15Z"/>
+      <circle fill="#FF2D2D" cx="150" cy="135" r="27"/>
+      <path fill="#FF2D2D" d="M150 162 L120 217 L135 217 L150 189 L165 217 L180 217Z"/>
+      <path fill="#FF2D2D" d="M93 112 L30 90 L30 108 L82 127Z"/>
+      <path fill="#FF2D2D" d="M207 112 L270 90 L270 108 L218 127Z"/>
+    </svg>
+    <div class="hero-content">
+      <div class="hero-eyebrow">// BIOHAZARD LEVEL 5 — QUARANTINE ACTIVE //</div>
+      <div class="hero-st">ST</div>
+      <div class="hero-title">STARS CITY</div>
+      <div class="hero-subtitle">ZERO OUTBREAK</div>
+      <div class="hero-divider"></div>
+      <div class="hero-tagline">Survive <span>•</span> Fight <span>•</span> Unite</div>
+      <div class="hero-btns">
+        <button class="btn-red" onclick="copyIP()">⚡ CONNECT SERVER</button>
+        <button class="btn-outline-red" onclick="showPage('lore')">READ LORE</button>
+        <button class="btn-ghost" onclick="window.open('https://discord.gg/ssy','_blank')">JOIN DISCORD</button>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="stat"><div class="stat-val" id="player-count">47</div><div class="stat-label">PLAYERS ONLINE</div></div>
+      <div class="stat"><div class="stat-val green">● LIVE</div><div class="stat-label">SERVER STATUS</div></div>
+      <div class="stat"><div class="stat-val">32ms</div><div class="stat-label">PING</div></div>
+      <div class="stat"><div class="stat-val">1,284</div><div class="stat-label">DISCORD MEMBERS</div></div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner">
+      <span class="ticker-label">OUTBREAK ALERT</span>
+      <span class="ticker-text">⚠ منطقة بوكيريكو تحت الحجر الصحي <span class="ticker-sep">//</span> تحذير إشعاع مستوى 3 <span class="ticker-sep">//</span> القوات العسكرية انسحبت من الجناح الشرقي <span class="ticker-sep">//</span> فرقة الظل رصدت تحركات مشبوهة قرب المختبر <span class="ticker-sep">//</span> لقاحات محدودة متوفرة في المنطقة الآمنة رقم 4 <span class="ticker-sep">//</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LORE ===== -->
+<div class="page" id="page-lore">
+  <div class="page-hero">
+    <div class="section-tag">// CLASSIFIED FILE : CASE-ZERO — DECLASSIFIED //</div>
+    <div class="section-title">THE STORY</div>
+    <div class="section-subtitle">كيف سقطت المدينة — الحقيقة كاملة</div>
+    <div class="section-divider"></div>
+  </div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-node"></div>
+      <div class="tl-body">
+        <div class="tl-date">DAY -365 // BEFORE THE FALL</div>
+        <div class="tl-title">STARS CITY — المدينة قبل الكارثة</div>
+        <div class="tl-text">كانت STARS CITY مدينة متطورة مزدهرة، مركزاً للتجارة والتقنية. حياة طبيعية، اقتصاد قوي، شعب يثق بحكومته. لم يكن أحد يعلم ما يجري خلف الأبواب المغلقة.</div>
+        <span class="tl-badge badge-safe">✓ STABLE — PRE-OUTBREAK</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-node"></div>
+      <div class="tl-body">
+        <div class="tl-date">DAY -180 // CAYO PERICO</div>
+        <div class="tl-title">PROJECT ZERO — المختبر السري</div>
+        <div class="tl-text">في جزيرة Cayo Perico المعزولة، بدأ شخص يُعرف فقط بـ "ZERO" سلسلة تجارب بيولوجية سرية على فيروس معدّل. الهدف الرسمي: علاج الأمراض المستعصية. الهدف الحقيقي: سلاح بيولوجي قابل للسيطرة.</div>
+        <span class="tl-badge badge-warn">⚠ CLASSIFIED — TOP SECRET</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-node"></div>
+      <div class="tl-body">
+        <div class="tl-date">DAY -3 // CONTAINMENT FAILURE</div>
+        <div class="tl-title">الانفجار — بداية النهاية</div>
+        <div class="tl-text">انفجار ضخم في المختبر أدى إلى تسرب الفيروس للهواء. انتشر الإشعاع. الحكومة علمت وصمتت — لا إخلاء، لا تحذير، لا رحمة. قررت التضحية بالمدينة لإخفاء آثار المشروع.</div>
+        <span class="tl-badge badge-danger">🔴 CRITICAL — COVER-UP INITIATED</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-node active"></div>
+      <div class="tl-body">
+        <div class="tl-date">DAY 0 // NOW</div>
+        <div class="tl-title">ZERO OUTBREAK — المدينة سقطت</div>
+        <div class="tl-text">الزومبي في كل مكان. الحكومة انهارت. الفصائل تتشكل. الناجون يتقاتلون على الموارد. و ZERO... لا يزال حياً. في مكان ما. ينتظر.</div>
+        <span class="tl-badge badge-danger">🧟 OUTBREAK ACTIVE — NO CURE</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-node" style="border-color:#333"></div>
+      <div class="tl-body">
+        <div class="tl-date">DAY ??? // YOUR STORY</div>
+        <div class="tl-title">أنت — من ستكون؟</div>
+        <div class="tl-text">ناجٍ بلا ذاكرة كاملة. لا ثقة بأحد. فقط غريزة البقاء — وقرار واحد: من ستكون في نهاية العالم؟ البطل، الشرير، أم مجرد ضحية أخرى؟</div>
+        <span class="tl-badge badge-unknown">▶ ENTER THE CITY</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RULES ===== -->
+<div class="page" id="page-rules">
+  <div class="page-hero">
+    <div class="section-tag">// CITY LAW — ZERO OUTBREAK PROTOCOL //</div>
+    <div class="section-title">RULES</div>
+    <div class="section-subtitle">قراءة القوانين إلزامية — المخالفة تعني الإعدام من المدينة</div>
+    <div class="section-divider"></div>
+  </div>
+  <div class="rules-container">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="rule-search" placeholder="Search rules... ابحث في القوانين" oninput="filterRules()">
+    </div>
+    <div id="rules-list">
+
+      <div class="rule-card">
+        <div class="rule-head" onclick="toggleRule(this)">
+          <span class="rule-num">01</span>
+          <span class="rule-icon">🎭</span>
+          <span class="rule-name">قوانين RP الأساسية</span>
+          <span class="rule-toggle">▾</span>
+        </div>
+        <div class="rule-body">
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>يجب البقاء في الشخصية طوال الوقت — <strong>لا يُسمح بالخروج من الـ RP أثناء السيناريو</strong> أبداً</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span><strong>Metagaming محظور</strong> — لا يُسمح باستخدام معلومات من خارج اللعبة للتأثير على قرارات شخصيتك</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>احترم اللاعبين الآخرين وأعطِهم فرصة لإكمال سيناريوهم بشكل صحيح</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span><strong>Powergaming ممنوع</strong> — لا تجبر لاعبين آخرين على نتائج غير واقعية أو غير منطقية</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>شخصيتك تدخل المدينة بلا ذاكرة عن أحداث خارجها — كل شيء يبدأ من الصفر</span></div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-head" onclick="toggleRule(this)">
+          <span class="rule-num">02</span>
+          <span class="rule-icon">🧟</span>
+          <span class="rule-name">قوانين الزومبي</span>
+          <span class="rule-toggle">▾</span>
+        </div>
+        <div class="rule-body">
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>الضحك أو الاستهزاء أثناء تمثيل الزومبي ممنوع — <strong>حافظ على جو الرعب والجدية</strong></span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>لا يمكن "علاج" الإصابة إلا عبر <strong>مواد نادرة محددة</strong> متوفرة في مناطق خاصة فقط</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>مناطق الزومبي الكثيفة تعتبر <strong>مناطق حرب</strong> — لا تنطبق عليها قوانين RP التقليدية</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>الإصابة بالفيروس تُعلن فوراً للإدارة — التكتم على الإصابة يعرضك للعقوبة</span></div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-head" onclick="toggleRule(this)">
+          <span class="rule-num">03</span>
+          <span class="rule-icon">⚔️</span>
+          <span class="rule-name">قوانين العصابات والفصائل</span>
+          <span class="rule-toggle">▾</span>
+        </div>
+        <div class="rule-body">
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>كل فصيل له منطقة نفوذ — <strong>الدخول بدون إذن يعتبر اختراقاً عدائياً</strong> ويُعامَل على هذا الأساس</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>الحروب بين الفصائل تحتاج <strong>إعلان رسمي قبل 24 ساعة</strong> عبر الدسكورد</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>لا يُسمح بأكثر من <strong>8 أعضاء في عملية هجومية</strong> واحدة</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>الانتقام بعد الموت (Revenge Kill) <strong>محظور تماماً</strong> — شخصيتك لا تتذكر من قتلها</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>الخيانة داخل الفصيل مسموحة كـ RP لكن يجب أن تكون <strong>موثقة بقصة واضحة</strong></span></div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-head" onclick="toggleRule(this)">
+          <span class="rule-num">04</span>
+          <span class="rule-icon">💀</span>
+          <span class="rule-name">قوانين القتل — RDM / VDM</span>
+          <span class="rule-toggle">▾</span>
+        </div>
+        <div class="rule-body">
+          <div class="rule-item"><span class="rule-bullet">▸</span><span><strong>Random Deathmatch ممنوع</strong> — يجب وجود سبب RP واضح قبل أي قتال</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span><strong>Vehicle Deathmatch يؤدي لحظر فوري</strong> في المرة الأولى دون تحذير</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>يجب إعطاء <strong>تحذير شفهي</strong> قبل الانخراط في القتال خارج مناطق الحرب المعلنة</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>قتل شخصية جديدة (تحت ساعتين) <strong>محظور تماماً</strong> إلا في مناطق الحرب</span></div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-head" onclick="toggleRule(this)">
+          <span class="rule-num">05</span>
+          <span class="rule-icon">🛡️</span>
+          <span class="rule-name">قوانين المناطق الآمنة</span>
+          <span class="rule-toggle">▾</span>
+        </div>
+        <div class="rule-body">
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>المناطق الآمنة محمية تماماً — <strong>أي عنف داخلها يؤدي لحظر فوري</strong> بدون نقاش</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>لا يمكن <strong>متابعة الخصوم</strong> إلى المنطقة الآمنة بعد معركة خارجها</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>الاستفزاز من داخل المنطقة الآمنة ثم الخروج — <strong>حيلة محظورة يُعاقب عليها</strong></span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>التجارة والتفاوض داخل المناطق الآمنة مسموح — <strong>لا RP عدائي</strong> بأي شكل</span></div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-head" onclick="toggleRule(this)">
+          <span class="rule-num">06</span>
+          <span class="rule-icon">🤝</span>
+          <span class="rule-name">قوانين الخطف والتفاوض</span>
+          <span class="rule-toggle">▾</span>
+        </div>
+        <div class="rule-body">
+          <div class="rule-item"><span class="rule-bullet">▸</span><span><strong>مدة الاحتجاز القصوى ساعتان</strong> — بعدها يُحرر الرهينة تلقائياً وإجبارياً</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>يجب إبلاغ الرهينة بإمكانية التفاوض <strong>قبل تنفيذ أي تهديد</strong></span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>خلال التفاوض <strong>لا يُسمح بتعزيزات إضافية</strong> من أي طرف كان</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>الخطف العشوائي بدون دافع RP واضح — <strong>عقوبته حظر 3 أيام</strong></span></div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-head" onclick="toggleRule(this)">
+          <span class="rule-num">07</span>
+          <span class="rule-icon">👤</span>
+          <span class="rule-name">قوانين الشخصيات</span>
+          <span class="rule-toggle">▾</span>
+        </div>
+        <div class="rule-body">
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>كل لاعب يحق له <strong>شخصية واحدة فقط</strong> — إلا بموافقة الإدارة</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>الشخصية تحتاج <strong>قصة خلفية واقعية</strong> — لا شخصيات بلا هوية</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span><strong>Character Kill</strong> يعني حذف الشخصية نهائياً — لا رجعة بعده</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>شخصيتك الجديدة <strong>لا تعرف ماضي شخصيتك القديمة</strong> بأي شكل</span></div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-head" onclick="toggleRule(this)">
+          <span class="rule-num">08</span>
+          <span class="rule-icon">☢️</span>
+          <span class="rule-name">قوانين المناطق المشعة</span>
+          <span class="rule-toggle">▾</span>
+        </div>
+        <div class="rule-body">
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>الدخول للمناطق المشعة بدون <strong>معدات حماية مناسبة</strong> يؤدي لـ Character Kill تلقائي</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span>المناطق المشعة <strong>High Loot — High Risk</strong> — الإدارة لا تتدخل في ما يحدث هناك</span></div>
+          <div class="rule-item"><span class="rule-bullet">▸</span><span><strong>استخراج المواد المشعة</strong> يستوجب التقرير للفصيل المسيطر على المنطقة</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== FACTIONS ===== -->
+<div class="page" id="page-factions">
+  <div class="page-hero">
+    <div class="section-tag">// ACTIVE CITY FACTIONS — ZERO OUTBREAK //</div>
+    <div class="section-title">FACTIONS</div>
+    <div class="section-subtitle">5 فصائل تسيطر على بقايا المدينة — أيهم ستختار؟</div>
+    <div class="section-divider"></div>
+  </div>
+  <div class="factions-grid">
+
+    <div class="faction-card">
+      <div class="faction-banner" style="background:linear-gradient(135deg,rgba(139,0,0,0.3),rgba(13,13,13,0.8))">
+        <div class="faction-sigil" style="color:#FF2D2D;text-shadow:0 0 30px rgba(255,45,45,0.8)">Z0</div>
+      </div>
+      <div class="faction-body">
+        <div class="faction-name">أبناء زيرو</div>
+        <div class="faction-role">// EXTREMISTS · CULT</div>
+        <div class="faction-row">👑 القائد: <span>مجهول</span></div>
+        <div class="faction-row">👥 الأعضاء: <span>23 ناشط</span></div>
+        <div class="faction-row">📍 المنطقة: <span>Cayo Perico</span></div>
+        <div><span class="faction-status s-hostile">HOSTILE</span></div>
+      </div>
+    </div>
+
+    <div class="faction-card">
+      <div class="faction-banner" style="background:linear-gradient(135deg,rgba(46,204,113,0.15),rgba(13,13,13,0.8))">
+        <div class="faction-sigil" style="color:#2ecc71;text-shadow:0 0 30px rgba(46,204,113,0.5)">◈</div>
+      </div>
+      <div class="faction-body">
+        <div class="faction-name">الناجون</div>
+        <div class="faction-role">// SURVIVORS · CIVILIANS</div>
+        <div class="faction-row">👑 القائد: <span>نور الرشيد</span></div>
+        <div class="faction-row">👥 الأعضاء: <span>41 ناجٍ</span></div>
+        <div class="faction-row">📍 المنطقة: <span>المناطق الآمنة</span></div>
+        <div><span class="faction-status s-active">RECRUITING</span></div>
+      </div>
+    </div>
+
+    <div class="faction-card">
+      <div class="faction-banner" style="background:linear-gradient(135deg,rgba(52,152,219,0.15),rgba(13,13,13,0.8))">
+        <div class="faction-sigil" style="color:#3498db;text-shadow:0 0 30px rgba(52,152,219,0.5)">⬡</div>
+      </div>
+      <div class="faction-body">
+        <div class="faction-name">القوات العسكرية</div>
+        <div class="faction-role">// MILITARY · LAW</div>
+        <div class="faction-row">👑 القائد: <span>الجنرال ماكس</span></div>
+        <div class="faction-row">👥 الأعضاء: <span>18 جندي</span></div>
+        <div class="faction-row">📍 المنطقة: <span>القاعدة الشمالية</span></div>
+        <div><span class="faction-status s-whitelist">WHITELIST ONLY</span></div>
+      </div>
+    </div>
+
+    <div class="faction-card">
+      <div class="faction-banner" style="background:linear-gradient(135deg,rgba(243,156,18,0.15),rgba(13,13,13,0.8))">
+        <div class="faction-sigil" style="color:#f39c12;text-shadow:0 0 30px rgba(243,156,18,0.5)">▲</div>
+      </div>
+      <div class="faction-body">
+        <div class="faction-name">الذئاب السود</div>
+        <div class="faction-role">// MERCENARIES · GUNS FOR HIRE</div>
+        <div class="faction-row">👑 القائد: <span>كريم الغازي</span></div>
+        <div class="faction-row">👥 الأعضاء: <span>29 مرتزق</span></div>
+        <div class="faction-row">📍 المنطقة: <span>الجناح الغربي</span></div>
+        <div><span class="faction-status s-neutral">NEUTRAL</span></div>
+      </div>
+    </div>
+
+    <div class="faction-card">
+      <div class="faction-banner" style="background:linear-gradient(135deg,rgba(155,89,182,0.15),rgba(13,13,13,0.8))">
+        <div class="faction-sigil" style="color:#9b59b6;text-shadow:0 0 30px rgba(155,89,182,0.5)">◉</div>
+      </div>
+      <div class="faction-body">
+        <div class="faction-name">فرقة الظل</div>
+        <div class="faction-role">// INTELLIGENCE · SHADOW OPS</div>
+        <div class="faction-row">👑 القائد: <span>???</span></div>
+        <div class="faction-row">👥 الأعضاء: <span>??? مجهول</span></div>
+        <div class="faction-row">📍 المنطقة: <span>REDACTED</span></div>
+        <div><span class="faction-status s-unknown">UNKNOWN</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== NEWS ===== -->
+<div class="page" id="page-news">
+  <div class="page-hero">
+    <div class="section-tag">// CITY BROADCAST SYSTEM — LIVE FEED //</div>
+    <div class="section-title">NEWS</div>
+    <div class="section-subtitle">آخر المستجدات من داخل المدينة</div>
+    <div class="section-divider"></div>
+  </div>
+  <div class="ticker-wrap" style="margin:0">
+    <div class="ticker-inner">
+      <span class="ticker-label">LIVE</span>
+      <span class="ticker-text">⚠ مستويات الإشعاع ارتفعت في الجناح الشمالي <span class="ticker-sep">//</span> قوات زيرو شوهدت قرب المستشفى المركزي <span class="ticker-sep">//</span> اجتماع قادة الفصائل الليلة في النقطة B-7 <span class="ticker-sep">//</span> مخزون دواء ضخم في المنطقة المدمرة <span class="ticker-sep">//</span></span>
+    </div>
+  </div>
+  <div class="news-grid">
+    <div class="news-main">
+      <div class="news-card">
+        <div class="news-accent accent-red"></div>
+        <div class="news-content">
+          <div class="news-meta">
+            <span class="news-type-badge" style="color:var(--red);border-color:var(--border)">OUTBREAK</span>
+            <span class="news-date">2024.03.15 — 03:42 UTC</span>
+          </div>
+          <div class="news-title">تفشي جديد في منطقة ليتل سيول</div>
+          <div class="news-body">رصدت فرق الاستطلاع موجة جديدة من الإصابات في الحي الشرقي. يُنصح الناجون بتجنب المنطقة حتى إشعار آخر. المنطقة الآمنة رقم 4 مفتوحة لاستقبال اللاجئين.</div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-accent accent-green"></div>
+        <div class="news-content">
+          <div class="news-meta">
+            <span class="news-type-badge" style="color:#2ecc71;border-color:rgba(46,204,113,0.3)">UPDATE</span>
+            <span class="news-date">2024.03.14 — 18:00 UTC</span>
+          </div>
+          <div class="news-title">تحديث السيرفر — إضافة مناطق جديدة</div>
+          <div class="news-body">تم إضافة منطقة Cayo Perico للاستكشاف المحدود. تحتوي على مواد نادرة لكنها شديدة الخطورة. فقط لاعبو الفصائل المتقدمة مسموح لهم بالدخول.</div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-accent accent-amber"></div>
+        <div class="news-content">
+          <div class="news-meta">
+            <span class="news-type-badge" style="color:#f39c12;border-color:rgba(243,156,18,0.3)">EVENT</span>
+            <span class="news-date">2024.03.20 — 21:00 UTC</span>
+          </div>
+          <div class="news-title">حدث الأسبوع — معركة على المستشفى</div>
+          <div class="news-body">حدث خاص يوم الجمعة: الفصائل تتنافس للسيطرة على المستشفى المركزي ومخزوناته. جوائز حصرية للفائزين تشمل معدات نادرة ولقاحات.</div>
+        </div>
+      </div>
+    </div>
+    <div class="news-sidebar">
+      <div class="sidebar-block">
+        <div class="sidebar-title">⚠ ACTIVE ALERTS</div>
+        <div class="alert-item"><span class="alert-dot dot-red"></span><span>منطقة بوكيريكو — حجر صحي كامل</span></div>
+        <div class="alert-item"><span class="alert-dot dot-red"></span><span>إشعاع مستوى 3 — الجناح الشمالي</span></div>
+        <div class="alert-item"><span class="alert-dot dot-amber"></span><span>حركة مشبوهة — أبناء زيرو</span></div>
+        <div class="alert-item"><span class="alert-dot dot-green"></span><span>منطقة آمنة 4 — مفتوحة</span></div>
+      </div>
+      <div class="sidebar-block">
+        <div class="sidebar-title">📡 SERVER STATUS</div>
+        <div class="alert-item"><span class="alert-dot dot-green"></span><span>السيرفر — <strong style="color:#2ecc71">ONLINE</strong></span></div>
+        <div class="alert-item"><span class="alert-dot dot-green"></span><span>اللاعبون — <span id="sidebar-count">47</span> / 64</span></div>
+        <div class="alert-item"><span class="alert-dot dot-amber"></span><span>الإيفنت القادم — الجمعة 21:00</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WHITELIST ===== -->
+<div class="page" id="page-whitelist">
+  <div class="page-hero">
+    <div class="section-tag">// SURVIVOR REGISTRATION — ZERO OUTBREAK //</div>
+    <div class="section-title">WHITELIST</div>
+    <div class="section-subtitle">أثبت أنك تستحق البقاء — يُراجع طلبك خلال 24 ساعة</div>
+    <div class="section-divider"></div>
+  </div>
+  <div class="wl-container">
+    <div class="wl-form-wrap">
+      <div class="wl-title">// SURVIVOR APPLICATION FORM //</div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="form-label">الاسم الكامل</label>
+          <input class="form-input" type="text" placeholder="اسمك الحقيقي">
+        </div>
+        <div class="form-row">
+          <label class="form-label">العمر</label>
+          <input class="form-input" type="text" placeholder="18+">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="form-label">Steam Hex ID</label>
+          <input class="form-input" type="text" placeholder="steam:110000...">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Discord ID</label>
+          <input class="form-input" type="text" placeholder="username#0000">
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">قصة شخصيتك في المدينة</label>
+        <textarea class="form-input" placeholder="من أنت؟ كيف نجوت من الاندلاع؟ ما هدفك في المدينة؟ (100 كلمة على الأقل)"></textarea>
+      </div>
+      <div class="form-row">
+        <label class="form-label">ما هو خبرتك في سيرفرات الـ RP؟</label>
+        <textarea class="form-input" placeholder="السيرفرات السابقة وعدد ساعات التجربة..." style="min-height:70px"></textarea>
+      </div>
+      <div class="form-row">
+        <label class="form-label">لماذا تريد الانضمام لـ STARS CITY؟</label>
+        <textarea class="form-input" placeholder="أقنعنا..." style="min-height:70px"></textarea>
+      </div>
+      <button class="form-submit" onclick="submitForm()">SUBMIT APPLICATION</button>
+      <div class="form-note">// يُرسل الطلب مباشرة لفريق الإدارة — قراءة القوانين شرط للقبول //</div>
+    </div>
+    <div class="wl-sidebar">
+      <div class="req-block">
+        <div class="req-title">// متطلبات التقديم //</div>
+        <div class="req-item"><span class="req-check">▸</span><span>العمر 16 سنة فما فوق</span></div>
+        <div class="req-item"><span class="req-check">▸</span><span>امتلاك GTA V نسخة أصلية</span></div>
+        <div class="req-item"><span class="req-check">▸</span><span>حساب Discord فعّال</span></div>
+        <div class="req-item"><span class="req-check">▸</span><span>قراءة جميع القوانين</span></div>
+        <div class="req-item"><span class="req-check">▸</span><span>مايك يعمل بشكل صحيح</span></div>
+        <div class="req-item"><span class="req-check">▸</span><span>قصة شخصية واقعية ومدروسة</span></div>
+      </div>
+      <div class="req-block">
+        <div class="req-title">// مدة المراجعة //</div>
+        <div class="req-item"><span class="req-check" style="color:#2ecc71">●</span><span>المراجعة: <strong style="color:#ccc">24-48 ساعة</strong></span></div>
+        <div class="req-item"><span class="req-check" style="color:#f39c12">●</span><span>القبول: <strong style="color:#ccc">إشعار Discord</strong></span></div>
+        <div class="req-item"><span class="req-check" style="color:var(--red)">●</span><span>الرفض: <strong style="color:#ccc">يمكن إعادة التقديم بعد 7 أيام</strong></span></div>
+      </div>
+      <div class="req-block">
+        <div class="req-title">// إحصائيات //</div>
+        <div class="req-item"><span class="req-check">▸</span><span>الطلبات هذا الأسبوع: <strong style="color:var(--red)">23</strong></span></div>
+        <div class="req-item"><span class="req-check">▸</span><span>نسبة القبول: <strong style="color:#2ecc71">67%</strong></span></div>
+        <div class="req-item"><span class="req-check">▸</span><span>في الانتظار: <strong style="color:#f39c12">8 طلبات</strong></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">STARS CITY<span>ZERO OUTBREAK</span></div>
+  </div>
+  <div class="footer-links">
+    <a href="#" onclick="showPage('home');return false">Home</a>
+    <a href="#" onclick="showPage('lore');return false">Lore</a>
+    <a href="#" onclick="showPage('rules');return false">Rules</a>
+    <a href="#" onclick="showPage('factions');return false">Factions</a>
+    <a href="#" onclick="showPage('whitelist');return false">Whitelist</a>
+  </div>
+  <div class="footer-copy">© 2024 STARS CITY — NO ONE IS SAFE</div>
+</footer>
+
+<script>
+// LOADER
+window.addEventListener('load',function(){
+  var msgs=['INITIALIZING...','LOADING ASSETS...','CONNECTING...','BREACH DETECTED...','ENTERING CITY...'];
+  var i=0;
+  var pct=document.getElementById('loader-pct');
+  var t=setInterval(function(){
+    if(i<msgs.length){pct.textContent=msgs[i];i++;}
+  },280);
+  setTimeout(function(){
+    clearInterval(t);
+    var loader=document.getElementById('loader');
+    loader.style.transition='opacity 0.8s';
+    loader.style.opacity='0';
+    setTimeout(function(){loader.style.display='none'},800);
+  },1600);
+});
+
+// CURSOR
+document.addEventListener('mousemove',function(e){
+  var c=document.getElementById('cursor');
+  var d=document.getElementById('cursor-dot');
+  if(c){c.style.left=e.clientX+'px';c.style.top=e.clientY+'px';}
+  if(d){d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';}
+});
+
+// NAV
+function showPage(name){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.nav-links a').forEach(function(a){a.classList.remove('active')});
+  var p=document.getElementById('page-'+name);
+  var n=document.getElementById('nav-'+name);
+  if(p)p.classList.add('active');
+  if(n)n.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// RULES ACCORDION
+function toggleRule(head){
+  var card=head.parentElement;
+  var isOpen=card.classList.contains('open');
+  document.querySelectorAll('.rule-card').forEach(function(c){c.classList.remove('open')});
+  if(!isOpen)card.classList.add('open');
+}
+
+// RULES SEARCH
+function filterRules(){
+  var q=document.getElementById('rule-search').value.toLowerCase();
+  document.querySelectorAll('.rule-card').forEach(function(c){
+    c.style.display=c.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+
+// PARTICLES
+(function(){
+  var container=document.getElementById('particles');
+  if(!container)return;
+  for(var i=0;i<30;i++){
+    var p=document.createElement('div');
+    p.className='p';
+    p.style.cssText='left:'+Math.random()*100+'%;top:'+(60+Math.random()*40)+'%;animation-delay:'+Math.random()*5+'s;animation-duration:'+(3+Math.random()*4)+'s';
+    container.appendChild(p);
+  }
+})();
+
+// PLAYER COUNT FLICKER
+setInterval(function(){
+  var base=47;
+  var v=base+Math.floor(Math.random()*5-2);
+  var el=document.getElementById('player-count');
+  var el2=document.getElementById('sidebar-count');
+  if(el)el.textContent=v;
+  if(el2)el2.textContent=v;
+},4000);
+
+// COPY IP
+function copyIP(){
+  navigator.clipboard&&navigator.clipboard.writeText('cfx.re/join/krorer').catch(function(){});
+  var b=event.target;
+  var orig=b.textContent;
+  b.textContent='✓ IP COPIED!';
+  setTimeout(function(){b.textContent=orig},2000);
+}
+
+// SUBMIT FORM
+function submitForm(){
+  var b=document.querySelector('.form-submit');
+  b.textContent='✓ APPLICATION SENT';
+  b.style.background='#2ecc71';
+  setTimeout(function(){b.textContent='SUBMIT APPLICATION';b.style.background='';},3000);
+}
+</script>
+</body>
+</html>
